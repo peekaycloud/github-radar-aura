@@ -10,6 +10,7 @@ const NAV = [
   { href: "/trending", label: "Trending" },
   { href: "/hidden-gems", label: "Hidden Gems" },
   { href: "/trends", label: "Trends" },
+  { href: "/repositories", label: "Search" },
   { href: "/knowledge-graph", label: "Graph" },
 ];
 
