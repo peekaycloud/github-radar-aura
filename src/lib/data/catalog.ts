@@ -1,5 +1,6 @@
 import { sql, type DiscoveryRow } from "@/lib/db";
 import { cacheReadModel, toPlain } from "@/lib/data/cache";
+import { fetchRustApi } from "@/lib/data/rust-api";
 import {
   discoveryJoin,
   discoverySelect,
@@ -299,6 +300,19 @@ export async function searchRepositories(opts: {
 }) {
   "use cache";
   cacheReadModel("catalog", "hours");
+  const rustRows = await fetchRustApi<DiscoveryRow[]>("/api/search", {
+    q: opts.q,
+    language: opts.language,
+    category: opts.category,
+    minStars: opts.minStars,
+    archived: opts.archived,
+    fork: opts.fork,
+    limit: opts.limit,
+    offset: opts.offset,
+  });
+  if (rustRows) {
+    return toPlain(rustRows);
+  }
   const limit = opts.limit ?? 40;
   const offset = opts.offset ?? 0;
   const q = opts.q?.trim() ?? "";

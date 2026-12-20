@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
 import { cacheReadModel, toPlain } from "@/lib/data/cache";
+import { fetchRustApi } from "@/lib/data/rust-api";
 
 export type IntelligenceStats = {
   total_repositories: number;
@@ -14,6 +15,8 @@ export type IntelligenceStats = {
 export async function getIntelligenceStats(): Promise<IntelligenceStats> {
   "use cache";
   cacheReadModel("stats", "hours");
+  const rust = await fetchRustApi<IntelligenceStats>("/api/stats/intelligence");
+  if (rust) return toPlain(rust);
   const rows = await sql<IntelligenceStats[]>`
     SELECT
       (SELECT COUNT(*)::int FROM repositories) AS total_repositories,
@@ -75,6 +78,8 @@ export type CommunityStats = {
 export async function getCommunityStats(): Promise<CommunityStats> {
   "use cache";
   cacheReadModel("stats", "hours");
+  const rust = await fetchRustApi<CommunityStats>("/api/stats/community");
+  if (rust) return toPlain(rust);
   const rows = await sql<CommunityStats[]>`
     SELECT
       (SELECT COUNT(*)::int FROM repositories) AS total_repositories,
@@ -107,6 +112,8 @@ export async function getCommunityStats(): Promise<CommunityStats> {
 export async function getLanguages() {
   "use cache";
   cacheReadModel("stats", "hours");
+  const rust = await fetchRustApi<{ language: string; count: number }[]>("/api/stats/languages");
+  if (rust) return toPlain(rust);
   return toPlain(
     await sql<{ language: string; count: number }[]>`
       SELECT language, COUNT(*)::int AS count
@@ -122,6 +129,8 @@ export async function getLanguages() {
 export async function getCategories() {
   "use cache";
   cacheReadModel("stats", "hours");
+  const rust = await fetchRustApi<{ slug: string; name: string; count: number }[]>("/api/stats/categories");
+  if (rust) return toPlain(rust);
   return toPlain(
     await sql<{ slug: string; name: string; count: number }[]>`
       SELECT c.slug, c.name, COUNT(rc.repository_id)::int AS count
@@ -136,6 +145,8 @@ export async function getCategories() {
 export async function getTopOwners(limit = 20) {
   "use cache";
   cacheReadModel("stats", "hours");
+  const rust = await fetchRustApi<{ owner: string; repo_count: number; total_stars: number }[]>("/api/stats/owners", { limit });
+  if (rust) return toPlain(rust);
   return toPlain(
     await sql<{ owner: string; repo_count: number; total_stars: number }[]>`
       SELECT

@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
 import { cacheReadModel, toPlain } from "@/lib/data/cache";
+import { fetchRustApi } from "@/lib/data/rust-api";
 
 export type GraphNodeKind = "repo" | "category" | "language";
 
@@ -32,6 +33,11 @@ const MIN_CO_MENTION = 2;
 export async function getKnowledgeGraph(): Promise<KnowledgeGraphData> {
   "use cache";
   cacheReadModel("catalog", "hours");
+
+  const rustGraph = await fetchRustApi<KnowledgeGraphData>("/api/graph");
+  if (rustGraph) {
+    return toPlain(rustGraph);
+  }
 
   const repoRows = await sql<
     {
